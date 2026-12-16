@@ -6,6 +6,9 @@ package dev.flutter.packages.interactive_media_ads
 
 import android.media.AudioManager
 import android.os.Build
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
 
 /**
  * ProxyApi implementation for [TextureVideoView].
@@ -18,6 +21,13 @@ class VideoViewProxyApi(override val pigeonRegistrar: ProxyApiRegistrar) :
 
   override fun pigeon_defaultConstructor(): TextureVideoView {
     val instance = TextureVideoView(pigeonRegistrar.context)
+    // The view measures itself down to the creative's aspect ratio. Without a gravity the parent
+    // FrameLayout pins the result top-left, leaving the whole letterbox band at the bottom.
+    instance.layoutParams =
+        FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            Gravity.CENTER)
     instance.setOnPreparedListener { player: AdMediaPlayer -> onPrepared(instance, player) {} }
     instance.setOnErrorListener { player: AdMediaPlayer, what: Int, extra: Int ->
       onError(instance, player, what.toLong(), extra.toLong()) {}
